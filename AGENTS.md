@@ -29,22 +29,24 @@ AppStream, Flatpak e empacotamento.
 
 ## Cursor Cloud specific instructions
 
-Ambiente já provisionado (o update script instala as dependências Python via
-`pip`; as bibliotecas de sistema do Qt/WebEngine e o alias `python`→`python3`
-ficam no snapshot da VM). Comandos padrão de teste/validação estão acima e em
-`docs/testing.md`.
+Environment is already provisioned (the update script installs the Python
+dependencies via `pip`; the Qt/WebEngine system libraries and the
+`python`→`python3` alias live in the VM snapshot). Standard test/validation
+commands are listed above and in `docs/testing.md`.
 
-- Rodar o app em desenvolvimento: `python -m zapzap` a partir da raiz. NÃO use
-  `python run.py` aqui — ele é o runner Flatpak (`flatpak`/`org.flatpak.Builder`)
-  e não se aplica ao checkout local.
-- Modo headless (testes/smoke sem tela): prefixe com `QT_QPA_PLATFORM=offscreen`.
-  A suíte já força `offscreen` via `tests/qt_test_case.py`.
-- Não há GPU na VM. Mensagens do QtWebEngine/Chromium como `WebGL1 blocklisted`,
-  `Failed to send GpuControl.CreateCommandBuffer`, `QVulkanInstance: Failed to
-  initialize Vulkan` e o aviso de dicionários de spellcheck ausentes são
-  esperadas e não indicam falha.
-- Para validação gráfica real (foco/cursor/tray/aparência), existe um display X
-  em `DISPLAY=:1`; rode `DISPLAY=:1 python -m zapzap`. O app embute o
-  `web.whatsapp.com` (tela de QR) e suporta múltiplas contas isoladas — criar uma
-  conta em Configurações → Contas não exige login no WhatsApp.
+- Run the app in development: `python -m zapzap` from the repo root. Do NOT use
+  `python run.py` here — it is the Flatpak runner (`flatpak`/`org.flatpak.Builder`)
+  and does not apply to the local checkout.
+- Headless mode (tests/smoke without a display): prefix with
+  `QT_QPA_PLATFORM=offscreen`. The suite already forces `offscreen` via
+  `tests/qt_test_case.py`.
+- There is no GPU in the VM. QtWebEngine/Chromium messages such as
+  `WebGL1 blocklisted`, `Failed to send GpuControl.CreateCommandBuffer`,
+  `QVulkanInstance: Failed to initialize Vulkan`, and the missing spellcheck
+  dictionaries warning are expected and do not indicate a failure.
+- For real graphical validation (focus/cursor/tray/appearance) there is an X
+  display at `DISPLAY=:1`; run `DISPLAY=:1 python -m zapzap`. The app embeds
+  `web.whatsapp.com` (QR screen) and supports multiple isolated accounts —
+  creating an account under Settings → Accounts does not require a WhatsApp
+  login.
 
