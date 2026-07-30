@@ -30,6 +30,7 @@ class PerformanceExperimentalSettingsController(PerformanceExperimentalSettingsV
     def __init__(self, parent=None):
         super().__init__(parent)
         self.model = PerformanceExperimentalSettingsModel()
+        self.configure_linux_only_rows(self.model.is_linux())
         self._load_static_options()
         self._load_settings()
         self._restart_baseline = self._restart_state()

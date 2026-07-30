@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from zapzap.core.config.settings.performance import PerformanceSettings
+from zapzap.core.platform import IS_LINUX
 
 
 class PerformanceExperimentalSettingsModel:
@@ -19,6 +20,10 @@ class PerformanceExperimentalSettingsModel:
 
     def __init__(self) -> None:
         self._settings = PerformanceSettings()
+
+    def is_linux(self) -> bool:
+        """Return whether the Linux-only rendering workarounds apply."""
+        return IS_LINUX
 
     def get_boolean_setting(self, name: str) -> bool:
         """Return a boolean performance setting by semantic name."""
