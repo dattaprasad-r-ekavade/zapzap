@@ -87,12 +87,16 @@ documente o que ele protege.
 | `test_notifications_settings_ui.py` | rótulos, dependências, privacidade, som e lembrete de apoio |
 | `test_performance_experimental_settings_ui.py` | seção e reinício da decodificação por software |
 | `test_permissions_settings_ui.py` | grupos e ações globais/individuais de permissões |
+| `test_platform_specific_setup.py` | restrição dos contornos GBM, AT-SPI e multi-GPU ao Linux |
 | `test_portal_notification_backend.py` | ciclo de vida, falhas, ações e token no backend Portal |
 | `test_settings_card.py` | divisores e grupos no componente compartilhado |
 | `test_settings_radio_group.py` | divisores de opções de rádio |
+| `test_settings_shell_lazy_pages.py` | resolução dinâmica, construção sob demanda e posição estável das páginas |
 | `test_software_video_decoding.py` | flag Chromium, persistência, padrão e ordem do bootstrap |
+| `test_svg_icon_cache.py` | reuso do render SVG e independência dos ícones produzidos |
 | `test_system_startup_settings_ui.py` | semântica de fechamento, diálogo nativo e acessibilidade |
 | `test_window_state_restore.py` | restauração normal, maximizada, fullscreen e invólucro CSR |
+| `test_windows_packaging.py` | modo onedir, defines do instalador, artefatos e ícone multirresolução |
 
 <!-- structure-check:tests:start -->
 - `test_about_settings_ui.py`
@@ -114,12 +118,16 @@ documente o que ele protege.
 - `test_notifications_settings_ui.py`
 - `test_performance_experimental_settings_ui.py`
 - `test_permissions_settings_ui.py`
+- `test_platform_specific_setup.py`
 - `test_portal_notification_backend.py`
 - `test_settings_card.py`
 - `test_settings_radio_group.py`
+- `test_settings_shell_lazy_pages.py`
 - `test_software_video_decoding.py`
+- `test_svg_icon_cache.py`
 - `test_system_startup_settings_ui.py`
 - `test_window_state_restore.py`
+- `test_windows_packaging.py`
 <!-- structure-check:tests:end -->
 
 ## Como escrever um teste

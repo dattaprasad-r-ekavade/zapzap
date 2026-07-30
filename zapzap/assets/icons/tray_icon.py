@@ -1,7 +1,8 @@
 
 from enum import Enum
-from PyQt6.QtGui import QImage, QPixmap, QIcon
-from PyQt6.QtCore import QSize
+from PyQt6.QtGui import QIcon
+
+from zapzap.assets.icons.svg_icons import build_icon
 
 
 class TrayIcon:
@@ -69,7 +70,7 @@ class TrayIcon:
 
         # Select the correct SVG template based on theme
         svg_str = TrayIcon._getSvgByTheme(theme, n)
-        return TrayIcon.__build(svg_str)
+        return build_icon(svg_str)
 
     @staticmethod
     def _getNotificationData(qtd) -> dict:
@@ -90,10 +91,3 @@ class TrayIcon:
             return TrayIcon._SYMBOLIC.format(color='#ffffff', notify=notify)
         else:
             return TrayIcon._SYMBOLIC.format(color='#241f31', notify=notify)
-
-    @staticmethod
-    def __build(svg_str) -> QIcon:
-        svg_bytes = bytearray(svg_str, encoding='utf-8')
-        qimg = QImage.fromData(svg_bytes, 'SVG')
-        qpix = QPixmap.fromImage(qimg)
-        return QIcon(qpix.scaled(QSize(128, 128)))

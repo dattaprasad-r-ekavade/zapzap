@@ -147,6 +147,21 @@ class PerformanceExperimentalSettingsView(SettingsPage):
         section.add_card(card)
         self.add_section(section)
 
+    def configure_linux_only_rows(self, is_linux):
+        """Show the rows whose workarounds only exist on Linux.
+
+        DRI_PRIME render-node selection, the GBM buffer backend and the AT-SPI
+        accessibility bus have no counterpart on Windows or macOS, where
+        SetupManager skips them, so offering the switches would promise a fix
+        that cannot happen.
+        """
+        for row in (
+            self.auto_gpu_workaround_row,
+            self.force_gbm_row,
+            self.disable_accessibility_row,
+        ):
+            row.setVisible(is_linux)
+
     def _setup_process_section(self):
         section = SettingsSection(
             _("Processes"),

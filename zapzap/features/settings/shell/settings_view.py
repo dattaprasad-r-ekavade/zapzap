@@ -80,9 +80,3 @@ class SettingsView(QWidget):
 
     def set_current_page(self, page):
         self.pages.setCurrentWidget(page)
-
-    def page_index(self, page):
-        return self.pages.indexOf(page)
-
-    def page_at(self, index):
-        return self.pages.widget(index)

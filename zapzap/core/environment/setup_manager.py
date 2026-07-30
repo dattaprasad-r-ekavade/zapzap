@@ -7,7 +7,7 @@ from PyQt6.QtCore import QFileInfo
 
 from zapzap.core.config.settings.performance import PerformanceSettings
 from zapzap.core.config.settings_manager import SettingsManager
-from zapzap.core.platform import IS_WINDOWS, IS_MAC
+from zapzap.core.platform import IS_LINUX, IS_WINDOWS, IS_MAC
 from zapzap.features.dictionaries.dictionaries_manager import DictionariesManager
 from zapzap.core.environment.gpu_environment import (
     has_headless_secondary_gpu,
@@ -97,12 +97,15 @@ class SetupManager:
         # --------------------------------------------------
         # Workarounds (Input Lag)
         # --------------------------------------------------
-        if SettingsManager.get("performance/force_gbm", False):
-            environ["QTWEBENGINE_FORCE_USE_GBM"] = "1"
-            
-        if SettingsManager.get("performance/disable_accessibility", False):
-            environ["QT_LINUX_ACCESSIBILITY_ALWAYS_ON"] = "0"
-            environ["QT_ACCESSIBILITY"] = "0"
+        # GBM is a Linux DRM buffer backend and the accessibility variables
+        # address the AT-SPI bus, so neither has an effect elsewhere.
+        if IS_LINUX:
+            if SettingsManager.get("performance/force_gbm", False):
+                environ["QTWEBENGINE_FORCE_USE_GBM"] = "1"
+
+            if SettingsManager.get("performance/disable_accessibility", False):
+                environ["QT_LINUX_ACCESSIBILITY_ALWAYS_ON"] = "0"
+                environ["QT_ACCESSIBILITY"] = "0"
 
         # --------------------------------------------------
         # GPU / Renderização
@@ -110,7 +113,11 @@ class SetupManager:
         if SettingsManager.get("performance/disable_gpu", False):
             add_flag("--disable-gpu")
 
-        if SettingsManager.get("performance/auto_gpu_workaround", True):
+        # DRI_PRIME and render nodes only exist on Linux, and the probes read
+        # /sys/class/drm, so skip the filesystem walk on other platforms.
+        if IS_LINUX and SettingsManager.get(
+            "performance/auto_gpu_workaround", True
+        ):
             has_render_node_override = any(
                 flag.startswith("--render-node-override") for flag in flags
             )

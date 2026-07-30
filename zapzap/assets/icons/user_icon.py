@@ -1,7 +1,8 @@
-from PyQt6.QtGui import QImage, QPixmap, QIcon
-from PyQt6.QtCore import QSize
+from PyQt6.QtGui import QIcon
 import random
 from enum import Enum
+
+from zapzap.assets.icons.svg_icons import build_icon
 
 
 class UserIcon:
@@ -82,15 +83,7 @@ class UserIcon:
             svg = svg_str.format(UserIcon.IMAGE_DISABLE)
         else:
             svg = svg_str.format(UserIcon.IMAGE_SILENCE)
-        return UserIcon.__build(svg)
-
-    @staticmethod
-    def __build(svg_str: str) -> QIcon:
-        """Constrói um QIcon a partir de um SVG."""
-        svg_bytes = bytearray(svg_str, encoding='utf-8')
-        qimg = QImage.fromData(svg_bytes, 'SVG')
-        qpix = QPixmap.fromImage(qimg)
-        return QIcon(qpix.scaled(QSize(128, 128)))
+        return build_icon(svg)
 
     @staticmethod
     def _get_notification_data(qtd: int) -> dict:

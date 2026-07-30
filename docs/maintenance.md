@@ -37,9 +37,9 @@ dados reais para testes destrutivos de conta, cache ou configurações.
 | Tipo de mudança | Locais a revisar | Validação mínima |
 |---|---|---|
 | Preferência | domínio em `core/config/settings`, model/controller, onboarding e consumidores | teste de persistência e UI |
-| Página de configurações | `pages/`, shell, componentes, acessibilidade e traduções | teste `*_settings_ui.py` |
+| Página de configurações | `pages/`, shell, componentes, acessibilidade e traduções | teste `*_settings_ui.py` e construção da página pelo shell |
 | Conta/perfil | `User`, `BrowserController`, `WebView`, cache e remoção | isolamento XDG e teste de ciclo de vida |
-| WebEngine/Chromium | `SetupManager`, perfil, scripts e empacotamentos | teste de flags e execução real |
+| WebEngine/Chromium | `SetupManager`, perfil, scripts e empacotamentos | teste de flags, guardas de plataforma e execução real |
 | Notificação | fachada e todos os backends relevantes | unidade por backend e sessão gráfica |
 | Tema/widget | `ThemeManager`, paleta, QSS e componentes irmãos | teste de tipografia/estado e inspeção visual |
 | Tradução | fonte Python, POTFILES, POT, todos os PO e MO | `msgfmt` e carregamento do catálogo |
@@ -69,6 +69,12 @@ dados reais para testes destrutivos de conta, cache ou configurações.
 - Mantenha texto curto, descrição útil, estado padrão real e nome acessível.
 - Não persista rótulos traduzidos; persista um ID estável.
 - Se houver ação destrutiva, peça confirmação e separe-a visualmente.
+- Registre pacote e nome da classe em `_pages()`; o controlador é importado na
+  primeira seleção, então um nome errado só falha ao abrir a página.
+- Não faça o trabalho pesado da página no construtor sem necessidade: ele roda
+  quando o usuário seleciona a entrada, não ao abrir as configurações.
+- Identifique a página pela posição em `entries`, nunca pelo índice do
+  `QStackedWidget`.
 
 ### Mudança no navegador ou em contas
 
@@ -192,6 +198,33 @@ No AppImage, o nome publicado deve ser definido antes da geração do arquivo
 `zsyncmake` e valida que `Filename` e `URL` correspondem exatamente ao basename
 publicado. Não renomeie apenas o `.zsync`: seus metadados internos continuariam
 apontando para o nome anterior e o atualizador receberia HTTP 404.
+
+### Windows
+
+`.github/packaging/windows/build.ps1` empacota com PyInstaller em modo
+`--onedir` e compila `installer.iss` com o Inno Setup 6, presente no runner
+`windows-latest`. O modo `--onedir` é obrigatório: em `--onefile` o bootloader
+descompacta toda a carga do QtWebEngine em um `%TEMP%\_MEIxxxxxx` novo a cada
+execução, e o Defender reinspeciona o conteúdo porque o caminho muda sempre.
+Isso domina a inicialização a frio. O instalador devolve o download único e
+`build.ps1` também gera um `.zip` portátil da mesma pasta para quem não pode
+instalar.
+
+Ao alterar esse fluxo:
+
+- mantenha `AppId` do instalador estável; trocá-lo transforma uma atualização
+  em uma segunda instalação paralela;
+- mantenha `PrivilegesRequired=lowest`, que instala por usuário sem UAC;
+- não crie nem apague a chave `Run` na instalação: `AutostartManager` a escreve
+  em tempo de execução e o instalador só a remove ao desinstalar;
+- declare em `installer.iss` cada define exigido e passe todos em `build.ps1`;
+- publique instalador e `.zip` portátil no workflow.
+
+`make_icon.py` converte `share/icons/com.rtosta.zapzap.svg` em um `.ico`
+multirresolução com PyQt6. O escritor ICO do Qt guarda apenas um quadro, por
+isso o script monta o contêiner. `test_windows_packaging.py` cobre o contrato
+entre script, instalador, workflow e ícone, já que o artefato só pode ser
+construído no Windows.
 
 ## Checklist de entrega
 

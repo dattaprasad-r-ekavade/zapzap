@@ -102,13 +102,13 @@ class LanguageDownloadSettingsController(LanguageDownloadSettingsView):
         if settings is None:
             return False
 
-        page_index = settings.pages.currentIndex()
+        position = settings.current_page_position()
         window.close_settings()
         window.open_settings()
 
         next_settings = getattr(window, "app_settings", None)
-        if next_settings is not None and page_index >= 0:
-            next_settings.switch_to_page(next_settings.page_at(page_index))
+        if next_settings is not None and position >= 0:
+            next_settings.select_page(position)
         return True
 
     @staticmethod

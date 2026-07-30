@@ -1,6 +1,7 @@
-from PyQt6.QtGui import QImage, QPixmap, QIcon
-from PyQt6.QtCore import QSize
+from PyQt6.QtGui import QIcon
 from enum import Enum
+
+from zapzap.assets.icons.svg_icons import build_icon
 
 
 class SystemIcon:
@@ -62,12 +63,4 @@ class SystemIcon:
             raise ValueError(f"Ícone '{icon_name}' não encontrado.")
         fill_color = "#202C33" if theme == SystemIcon.Type.Light else "#f7f5f3"
         svg_str = SystemIcon.SVG_ICONS[icon_name].format(fill_color=fill_color)
-        return SystemIcon.__build(svg_str)
-
-    @staticmethod
-    def __build(svg_str: str) -> QIcon:
-        """Constrói um QIcon a partir de um SVG."""
-        svg_bytes = bytearray(svg_str, encoding="utf-8")
-        qimg = QImage.fromData(svg_bytes, "SVG")
-        qpix = QPixmap.fromImage(qimg)
-        return QIcon(qpix.scaled(QSize(128, 128)))
+        return build_icon(svg_str)

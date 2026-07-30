@@ -59,10 +59,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ZapZap-Windows-x86_64
-          path: dist/ZapZap-*-windows-x86_64.exe
+          if-no-files-found: error
+          path: |
+            dist/ZapZap-*-windows-x86_64.exe
+            dist/ZapZap-*-windows-x86_64-portable.zip
       - name: Upload to release
         if: ${{ inputs.release_upload }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag }}
-          files: dist/ZapZap-*-windows-x86_64.exe
+          fail_on_unmatched_files: true
+          files: |
+            dist/ZapZap-*-windows-x86_64.exe
+            dist/ZapZap-*-windows-x86_64-portable.zip
