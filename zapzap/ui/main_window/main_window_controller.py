@@ -15,7 +15,6 @@ from zapzap.core.theme.theme_manager import ThemeManager
 from zapzap.features.alerts.alert_manager import AlertManager
 from zapzap.features.browser.shell.browser_controller import BrowserController
 from zapzap.features.donation.controller import DonationController
-from zapzap.features.settings.shell.settings_controller import SettingsController
 from zapzap.features.shortcuts.controller import ShortcutsController
 from zapzap.features.tray.sys_tray_manager import SysTrayManager
 from zapzap.ui.main_window.main_window_view import MainWindowView
@@ -328,6 +327,12 @@ class MainWindowController(WindowStateMemory, MainWindowView):
         if self.app_settings is not None:
             self.stackedWidget.setCurrentWidget(self.app_settings)
             return
+
+        # Imported here so that starting the application does not pull the
+        # settings shell and its page packages into the startup import graph.
+        from zapzap.features.settings.shell.settings_controller import (
+            SettingsController,
+        )
 
         self.app_settings = SettingsController()
         self._guard_settings_initial_clicks(self.app_settings)
