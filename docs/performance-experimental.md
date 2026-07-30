@@ -4,6 +4,16 @@ Experimental performance settings can change how QtWebEngine and Chromium use
 the GPU, memory, and processes. Restart ZapZap after changing an option when the
 restart prompt is shown.
 
+## Linux-only options
+
+**Automatic multi-GPU workaround**, **Force GBM** and **Disable accessibility
+bus** are shown only on Linux. They rely on DRM render nodes, the GBM buffer
+backend and the AT-SPI bus, none of which exist on Windows or macOS, so ZapZap
+hides them instead of offering a switch that cannot change anything.
+
+Every other option on the page, including software video decoding below, works
+on all supported platforms.
+
 ## Software video decoding
 
 Enable **Use software video decoding** when:

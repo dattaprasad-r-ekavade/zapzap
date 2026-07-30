@@ -49,6 +49,13 @@ da interface e reinício completo do processo. Configurações lidas antes da
 criação do QtWebEngine, como escala, plataforma gráfica e flags Chromium,
 normalmente exigem reinício completo.
 
+Parte do que `SetupManager` aplica só existe no Linux e está atrás de
+`IS_LINUX`: as sondas de topologia de GPU em `gpu_environment.py`, que leem
+`/sys/class/drm` e `/dev/dri`, e as variáveis `QTWEBENGINE_FORCE_USE_GBM`,
+`QT_LINUX_ACCESSIBILITY_ALWAYS_ON` e `QT_ACCESSIBILITY`. Escala, dicionários e
+flags Chromium valem em todas as plataformas. Ao acrescentar um contorno,
+decida a que plataforma ele pertence antes de aplicá-lo a todas.
+
 ## Janela e navegador
 
 `MainWindowController` compõe a janela, o `BrowserController`, configurações,
@@ -106,16 +113,31 @@ quanto possível, a separação:
 - `view.py`: widgets, layout, texto visível e acessibilidade;
 - `controller.py`: sinais, persistência e efeitos.
 
+`_pages()` identifica cada controlador pelo nome do pacote e da classe, não por
+import. `MainWindowController` também importa o shell somente dentro de
+`open_settings()`. Assim o início do aplicativo não carrega os onze pacotes de
+página, e cada página é importada e construída na primeira seleção da barra
+lateral. Como a ordem de inserção no `QStackedWidget` passa a depender da ordem
+de visita, a posição de uma página vem de `SettingsController.entries`, exposta
+por `select_page()` e `current_page_position()`; não use o índice do
+`QStackedWidget` como identidade de página. Um nome de classe errado só falha
+quando o usuário abre aquela página, então todas são construídas por
+`test_settings_shell_lazy_pages.py`.
+
 Componentes reutilizáveis ficam em `features/settings/components/`.
 `SettingsCard.add_row()` cria divisores automaticamente; linhas auxiliares
 podem optar por `divider=False`. Mudanças que pedem reinício usam
 `SettingsPage.set_restart_required()` e a barra contextual compartilhada.
 
+Uma opção que só existe em uma plataforma deve ser escondida nas outras, como
+`configure_flatpak()` em permissões e `configure_linux_only_rows()` em
+desempenho. Oferecer um contorno inerte promete uma correção impossível.
+
 Ao criar uma página:
 
 1. crie o pacote `pages/<nome>/` com `model`, `view`, `controller` e
    `__init__.py`;
-2. registre o controlador em `SettingsController._pages()`;
+2. registre o pacote e o nome do controlador em `SettingsController._pages()`;
 3. inclua o pacote em `pyproject.toml`;
 4. use componentes existentes, paleta Qt e `Typography`;
 5. adicione nomes acessíveis e teste de UI;
@@ -145,6 +167,14 @@ real; `offscreen` não comprova comportamento do compositor.
 usar componentes em `zapzap/ui/components`, cores semânticas da paleta e
 `Typography`, evitando uma segunda linguagem visual. QSS pode sobrescrever
 fontes: quando necessário, aplique `setFont()` depois de `setStyleSheet()`.
+
+`TrayIcon`, `UserIcon` e `SystemIcon` produzem ícones a partir de SVG embutido
+e compartilham `assets/icons/svg_icons.py`. O ícone da bandeja e os badges de
+conta são reconstruídos a cada mudança de contador não lido, e a análise do SVG
+domina esse custo, então o `QImage` renderizado é reaproveitado por um cache
+limitado. Somente o `QImage` é guardado: diferente do `QPixmap`, ele não depende
+de um `QGuiApplication` vivo e pode ser liberado no encerramento do
+interpretador. Cada chamada continua devolvendo um `QIcon` novo.
 
 Texto visível usa `gettext`. IDs persistidos de seletores ficam em `itemData` e
 `currentData`; somente o rótulo é traduzido. Ao alterar texto:

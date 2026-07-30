@@ -44,8 +44,14 @@ ZapZap is an unofficial WhatsApp Web desktop client built with Python, PyQt6 and
 | Debian / Ubuntu | DEB |
 | Linux | Snap |
 | Fedora | COPR |
-| Windows | EXE Installer |
+| Windows | EXE Installer, or portable `.zip` |
 | Developers | Python Wheel (`.whl`) |
+
+On Windows, prefer the installer. It installs for the current user, needs no
+administrator rights, and writes the application once, so ZapZap starts without
+unpacking itself on every launch. The portable `.zip` contains the same files
+for machines where installing is not an option: unzip it and run `ZapZap.exe`
+from the extracted folder.
 
 ## Installation
 
