@@ -27,3 +27,26 @@ Se uma validação não puder ser executada, registre claramente qual foi e por
 quê. Consulte `docs/maintenance.md` para validadores específicos de tradução,
 AppStream, Flatpak e empacotamento.
 
+## Cursor Cloud specific instructions
+
+Environment is already provisioned (the update script installs the Python
+dependencies via `pip`; the Qt/WebEngine system libraries and the
+`python`→`python3` alias live in the VM snapshot). Standard test/validation
+commands are listed above and in `docs/testing.md`.
+
+- Run the app in development: `python -m zapzap` from the repo root. Do NOT use
+  `python run.py` here — it is the Flatpak runner (`flatpak`/`org.flatpak.Builder`)
+  and does not apply to the local checkout.
+- Headless mode (tests/smoke without a display): prefix with
+  `QT_QPA_PLATFORM=offscreen`. The suite already forces `offscreen` via
+  `tests/qt_test_case.py`.
+- There is no GPU in the VM. QtWebEngine/Chromium messages such as
+  `WebGL1 blocklisted`, `Failed to send GpuControl.CreateCommandBuffer`,
+  `QVulkanInstance: Failed to initialize Vulkan`, and the missing spellcheck
+  dictionaries warning are expected and do not indicate a failure.
+- For real graphical validation (focus/cursor/tray/appearance) there is an X
+  display at `DISPLAY=:1`; run `DISPLAY=:1 python -m zapzap`. The app embeds
+  `web.whatsapp.com` (QR screen) and supports multiple isolated accounts —
+  creating an account under Settings → Accounts does not require a WhatsApp
+  login.
+
